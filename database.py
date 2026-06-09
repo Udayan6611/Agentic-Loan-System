@@ -1,23 +1,31 @@
 import sqlite3
 
-# 1. This creates a file called bank.db on your computer
-conn = sqlite3.connect('bank.db')
+# 1. Connect to the database
+conn = sqlite3.connect('enterprise_bank.db')
 cursor = conn.cursor()
 
-# 2. This creates a table (like an Excel sheet) for users
+# 2. Table 1: Simulated KYC Data
 cursor.execute('''
     CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY,
-        name TEXT,
+        user_id INTEGER PRIMARY KEY,
         kyc_status TEXT
     )
 ''')
 
-# 3. This inserts one fake user named Udayan into the database
-cursor.execute("INSERT OR IGNORE INTO users (id, name, kyc_status) VALUES (101, 'Udayan', 'VERIFIED')")
+# 3. Table 2: Simulated Credit History
+cursor.execute('''
+    CREATE TABLE IF NOT EXISTS credit_history (
+        user_id INTEGER PRIMARY KEY,
+        credit_score INTEGER,
+        active_defaults INTEGER
+    )
+''')
 
-# Save and close the database
+# 4. Seed the database with a test user
+cursor.execute("INSERT OR IGNORE INTO users (user_id, kyc_status) VALUES (101, 'VERIFIED')")
+cursor.execute("INSERT OR IGNORE INTO credit_history (user_id, credit_score, active_defaults) VALUES (101, 750, 0)")
+
 conn.commit()
 conn.close()
 
-print("Filing cabinet (Database) created successfully!")
+print("Database upgraded: KYC and Credit tables created successfully.")
